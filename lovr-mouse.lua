@@ -4,10 +4,13 @@ local C = ffi.os == 'Windows' and ffi.load('glfw3') or ffi.C
 
 ffi.cdef [[
   enum {
+    GLFW_TRUE = 1,
+    GLFW_FALSE = 0,
     GLFW_CURSOR = 0x00033001,
     GLFW_CURSOR_NORMAL = 0x00034001,
     GLFW_CURSOR_HIDDEN = 0x00034002,
     GLFW_CURSOR_DISABLED = 0x00034003,
+    GLFW_RAW_MOUSE_MOTION = 0x00033005,
     GLFW_ARROW_CURSOR = 0x00036001,
     GLFW_IBEAM_CURSOR = 0x00036002,
     GLFW_CROSSHAIR_CURSOR = 0x00036003,
@@ -29,6 +32,7 @@ ffi.cdef [[
   typedef void(*GLFWscrollfun)(GLFWwindow*, double, double);
 
   GLFWwindow* os_get_glfw_window(void);
+  int glfwRawMouseMotionSupported(void);
   int glfwGetInputMode(GLFWwindow* window, int mode);
   void glfwSetInputMode(GLFWwindow* window, int mode, int value);
   void glfwGetCursorPos(GLFWwindow* window, double* x, double* y);
@@ -103,6 +107,16 @@ end
 
 function mouse.setRelativeMode(enable)
   C.glfwSetInputMode(window, C.GLFW_CURSOR, enable and C.GLFW_CURSOR_DISABLED or C.GLFW_CURSOR_NORMAL)
+end
+
+function mouse.setRawMotionEnabled(enable)
+  if not C.glfwRawMouseMotionSupported() then return end
+  local value = enable and C.GLFW_TRUE or C.GLFW_FALSE
+  C.glfwSetInputMode(window, C.GLFW_RAW_MOUSE_MOTION, value)
+end
+
+function mouse.getRawMotionEnabled()
+  return C.glfwGetInputMode(window, C.GLFW_RAW_MOUSE_MOTION) == C.GLFW_TRUE
 end
 
 function mouse.newCursor(source, hotx, hoty)
